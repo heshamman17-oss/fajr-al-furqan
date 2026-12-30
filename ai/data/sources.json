@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "generated": "2026-12-30",
+ "rule": "لا يدخل أي مصدر إلا بإثبات رسمي من الموقع الرسمي أو من قائمة روابط إحدى القناتين الرسميتين.",
+ "assets": [
+  {
+   "id": "site",
+   "name": "الموقع الرسمي",
+   "url": "https://mostafaaladwy.com",
+   "official": true,
+   "evidence": "الموقع يوصّف نفسه «الموقع الرسمي لفضيلة الشيخ مصطفى العدوي»، ومربوط في قائمة روابط قناتَي الشيخ الرسميتين.",
+   "indexed": {
+    "fatwas": 129316,
+    "videos": 11766,
+    "books": 316,
+    "articles": 4,
+    "fatwa_categories": 500,
+    "video_series": 100
+   }
+  },
+  {
+   "id": "yt-fatwa",
+   "name": "قناة الفتاوى",
+   "handle": "@ftawamostafaaladwy",
+   "channel_id": "UCYW44APHfIo0GyAO9iosHjQ",
+   "subs": "959K",
+   "official": true,
+   "evidence": "الموقع الرسمي بيوصّل لها، ووصف القناة: «القناة الرسمية لفضيلة الشيخ مصطفى العدوي — تحت إشراف مباشر من الشيخ»، وقائمة روابطها: mostafaaladwy.com + فيسبوك + إنستجرام + تيليجرام + قناة الدروس.",
+   "indexed": 0,
+   "note": "فيديوهات فتاوى؛ نصها متاح أصلًا في قسم الفتاوى على الموقع فمش مفهرسة كفيديو منفصل."
+  },
+  {
+   "id": "yt-lessons",
+   "name": "قناة الدروس/البرامج",
+   "handle": "@mostafaaladwy",
+   "channel_id": "UCkL2vNPCvXU1niLe7KhKFXg",
+   "subs": "228K",
+   "official": true,
+   "evidence": "قائمة روابط القناة فيها الموقع الرسمي + رابط قناة الفتاوى الرسمية (UCYW44…)، وقناة الفتاوى الرسمية تربط لها بدورها.",
+   "indexed": 1238,
+   "note": "سلسلات التفسير (تفسير القرآن كاملًا، تفسير الربانيين، جزء عم، البقرة، الذاريات) بالـID والتوقيت عند الطلب."
+  },
+  {
+   "id": "facebook",
+   "name": "فيسبوك",
+   "url": "https://www.facebook.com/MostafaalAdawyChannel",
+   "official": true,
+   "evidence": "مربوط من الموقع الرسمي ومن روابط قناة الفتاوى.",
+   "indexed": 0,
+   "note": "غير قابل للفهرسة — يتسجل كمصدر رسمي فقط."
+  },
+  {
+   "id": "instagram",
+   "name": "إنستجرام",
+   "url": "https://www.instagram.com/MostafaalAdawyChannel",
+   "official": true,
+   "evidence": "مربوط من الموقع الرسمي.",
+   "indexed": 0,
+   "note": "غير قابل للفهرسة."
+  },
+  {
+   "id": "telegram",
+   "name": "تيليجرام",
+   "url": "https://t.me/aladwey",
+   "official": true,
+   "evidence": "ضمن روابط قناة الفتاوى الرسمية.",
+   "indexed": 0,
+   "note": "غير قابل للفهرسة."
+  },
+  {
+   "id": "adwyyoutube",
+   "name": "@adwyyoutube",
+   "url": "https://www.youtube.com/@adwyyoutube",
+   "channel_id": "UCUbM_res4CmdHobsbNfCAoA",
+   "subs": "48.3K",
+   "official": false,
+   "evidence": "مفيش أي لينك لموقع الشيخ ولا ربط متبادل، ومش مذكورة في الموقع ولا في روابط القناتين الرسميتين.",
+   "indexed": 0,
+   "note": "مستبعدة — مش مثبتة الرسمية."
+  },
+  {
+   "id": "mustafaaladawi",
+   "name": "mustafaaladawi.com (مكتبة صوتية)",
+   "url": "https://mustafaaladawi.com",
+   "official": false,
+   "evidence": "مفيش أي ربط من الموقع الرسمي أو القناتين لها، ولا ربط متبادل.",
+   "indexed": 0,
+   "note": "مستبعدة — مش مثبتة الرسمية."
+  }
+ ]
+}
