@@ -229,6 +229,18 @@ p{margin:0 0 1em}
 .app-body h2{color:var(--cream)}
 .app-body p{color:var(--muted);max-width:560px;margin-inline:auto}
 
+/* ---------- quran card ---------- */
+.quran-card{
+  text-align:center;padding:clamp(26px,5vw,44px);border-radius:calc(var(--radius) + 6px);
+  border:1px solid rgba(212,175,55,.25);
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(35,110,85,.28),transparent 60%),
+    linear-gradient(160deg,rgba(13,33,27,.95),rgba(7,19,15,.95));
+  box-shadow:var(--shadow);
+}
+.quran-card h2{color:var(--cream)}
+.quran-card p{color:var(--muted);max-width:560px;margin:0 auto 20px}
+
 /* ---------- social ---------- */
 .grid-social{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .social{
