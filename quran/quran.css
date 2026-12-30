@@ -1,0 +1,137 @@
+/* صفحة المصحف — امتداد لهوية الموقع */
+.qbody{--qsize:1.55rem;--qline:2.35}
+.qbody.day{
+  --bg:#f7f2e4;--bg2:#efe7d3;--panel:rgba(255,255,255,.75);--panel-solid:#fffaf0;
+  --cream:#1d2b24;--muted:#5c6b63;--line:rgba(120,96,34,.22);
+}
+.qbody.day::before{
+  background:
+    radial-gradient(60% 45% at 80% -5%,rgba(35,110,85,.12),transparent 70%),
+    radial-gradient(55% 40% at 10% 5%,rgba(212,175,55,.14),transparent 70%),
+    linear-gradient(180deg,#f8f4e8 0%,#f3ecdb 100%);
+}
+.qbody.day::after{opacity:.07}
+
+.qmain{max-width:1080px;margin:0 auto;padding:clamp(16px,4vw,34px) clamp(14px,4vw,28px) 120px}
+.qhead{text-align:center;margin-bottom:22px}
+.qhead h1{font-size:clamp(1.9rem,6vw,2.8rem);color:var(--cream)}
+.qsub{color:var(--muted);font-size:.92rem;max-width:520px;margin:0 auto}
+
+.searchbar{margin:0 auto 16px;max-width:520px}
+.searchbar input{
+  width:100%;padding:13px 18px;border-radius:999px;font-family:var(--font);font-size:.95rem;
+  background:var(--panel);border:1px solid var(--line);color:var(--cream);outline:none;
+}
+.searchbar input:focus{border-color:rgba(212,175,55,.55);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+.searchbar input::placeholder{color:var(--muted)}
+
+.juzbar{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:14px;scrollbar-width:thin}
+.juzbar button{
+  flex:none;padding:7px 14px;border-radius:999px;font-family:var(--font);font-size:.82rem;
+  background:transparent;border:1px solid var(--line);color:var(--muted);cursor:pointer;
+}
+.juzbar button:hover,.juzbar button.on{border-color:rgba(212,175,55,.55);color:var(--gold-b);background:rgba(212,175,55,.08)}
+
+.surah-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.surah{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;
+  background:var(--panel);border:1px solid rgba(212,175,55,.14);color:var(--cream);
+  font-family:var(--font);text-align:right;cursor:pointer;transition:transform .16s,border-color .16s,background .16s;
+}
+.surah:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.06)}
+.surah .num{
+  flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid rgba(212,175,55,.4);color:var(--gold-b);font-size:.8rem;font-weight:700;
+}
+.surah .meta{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.surah .meta strong{font-size:.95rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.surah .meta small{color:var(--muted);font-size:.72rem}
+.empty{text-align:center;color:var(--muted);margin-top:24px}
+
+/* القارئ */
+.reader-bar{
+  position:sticky;top:56px;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:10px 12px;margin-bottom:18px;border-radius:16px;
+  background:rgba(7,19,15,.82);border:1px solid var(--line);backdrop-filter:blur(12px);
+}
+.qbody.day .reader-bar{background:rgba(255,255,255,.88)}
+.rtitle{flex:1;text-align:center;font-family:var(--display);font-size:1.15rem;color:var(--gold-b);font-weight:700}
+.rtools{display:flex;gap:6px}
+.rbtn{
+  font-family:var(--font);font-size:.85rem;padding:8px 14px;border-radius:999px;cursor:pointer;
+  background:transparent;border:1px solid var(--line);color:var(--cream);
+}
+.rbtn:hover{border-color:rgba(212,175,55,.5);color:var(--gold-b)}
+.rbtn.icon{padding:8px 11px;min-width:42px}
+.rbtn:disabled{opacity:.4;cursor:default}
+
+.mushaf-wrap{
+  background:var(--panel);border:1px solid var(--line);border-radius:22px;
+  padding:clamp(16px,3.4vw,34px);box-shadow:0 18px 50px rgba(0,0,0,.25);
+}
+.qbody.day .mushaf-wrap{box-shadow:0 12px 34px rgba(120,96,34,.12)}
+.surah-head{
+  text-align:center;font-family:var(--display);font-size:clamp(1.4rem,4.6vw,1.9rem);
+  color:var(--gold-b);margin:0 0 4px;font-weight:700;
+}
+.basmala{
+  text-align:center;font-family:'Amiri Quran',var(--display);font-size:calc(var(--qsize) * .92);
+  color:var(--muted);margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line);
+}
+.basmala[hidden]{display:none}
+
+.mushaf{
+  font-family:'Amiri Quran','Amiri',serif;
+  font-size:var(--qsize);line-height:var(--qline);
+  text-align:justify;text-align-last:center;color:var(--cream);
+  word-spacing:.06em;
+}
+.ayah{
+  cursor:pointer;border-radius:8px;padding:2px 1px;
+  transition:background .15s,box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.ayah:hover{background:rgba(212,175,55,.10)}
+.ayah.sel{background:rgba(212,175,55,.20);box-shadow:0 0 0 2px rgba(212,175,55,.45)}
+.ayah.hl{background:rgba(212,175,55,.12);box-shadow:0 0 0 1px rgba(212,175,55,.35)}
+.ayah .mark{
+  display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;margin:0 .18em;
+  font-family:var(--font);font-size:.44em;font-weight:700;color:var(--gold-b);
+  border:1px solid rgba(212,175,55,.55);border-radius:50%;vertical-align:middle;
+  padding:0 .1em;
+}
+.qbody.day .ayah .mark{color:#8a6d1f;border-color:rgba(138,109,31,.55)}
+
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+
+.copybar[hidden]{display:none}
+.copybar{
+  position:fixed;inset-inline:0;bottom:0;z-index:40;
+  display:flex;align-items:center;gap:10px;justify-content:center;
+  padding:12px clamp(12px,4vw,24px) calc(12px + env(safe-area-inset-bottom));
+  background:rgba(7,19,15,.94);border-top:1px solid rgba(212,175,55,.3);backdrop-filter:blur(10px);
+}
+.qbody.day .copybar{background:rgba(255,255,255,.96)}
+.copybar span{font-size:.85rem;color:var(--muted)}
+.copybar button{
+  font-family:var(--font);font-size:.9rem;font-weight:700;padding:10px 22px;border-radius:999px;
+  cursor:pointer;border:1px solid transparent;
+}
+#copybtn{background:linear-gradient(180deg,var(--gold-b),var(--gold));color:#141008}
+.copybar .ghost{background:transparent;border-color:var(--line);color:var(--cream);font-weight:600}
+
+.toast{
+  position:fixed;inset-inline:50%;bottom:86px;translate:-50% 0;z-index:60;
+  padding:10px 20px;border-radius:999px;font-size:.88rem;
+  background:var(--gold-b);color:#141008;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.35);
+}
+
+@media (max-width:520px){
+  .surah-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .reader-bar{flex-wrap:wrap;top:52px}
+  .rtitle{order:-1;flex-basis:100%;text-align:center;margin-bottom:2px}
+  .mushaf{--qline:2.3;text-align:right;text-align-last:right}
+}
+@media (min-width:900px){
+  .surah-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+}
