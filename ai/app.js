@@ -5,7 +5,7 @@
 
   var API = 'https://script.google.com/macros/s/AKfycbwvedsT65IDHtraBCDYO492sG7oorlAZ4p5e6EiwFMaKeZUa4HuZlKitxBZh07Njqvd/exec';
 
-  var state = { docs: [], postings: {}, df: {}, n: 0, ready: false, tafsir: [], books: [], videos: [], busy: false };
+  var state = { docs: [], postings: {}, df: {}, n: 0, ready: false, tafsir: [], books: [], videos: [], busy: false, pending: null };
   var el = {
     form: document.getElementById('form'),
     q: document.getElementById('q'),
@@ -233,6 +233,21 @@
   /* ---------- السؤال ---------- */
   function ask(q) {
     if (state.busy) return;
+    if (!state.ready) {
+      // الفهرس لسه بيتحمّل: نسأل بعد ما يخلص بدل ما نرد «مفيش» غلط
+      if (state.pending) return;
+      state.pending = q;
+      addUser(q);
+      var w = typing();
+      setTimeout(function () {
+        if (!state.ready) {
+          if (w && w.parentNode) w.parentNode.removeChild(w);
+          softBox('', 'الفهرس لسه بيتحمّل… استنى ثانية وجرب تاني.');
+          state.pending = null;
+        }
+      }, 12000);
+      return;
+    }
     state.busy = true;
     el.go.disabled = true;
     addUser(q);
@@ -366,6 +381,13 @@
     return fetch('data/tafsir-index.json').then(function (r) { return r.json(); }).then(function (t) {
       state.tafsir = (t.items || []);
       loadRefs();
+      if (state.pending) {
+        var pq = state.pending;
+        state.pending = null;
+        var boxes = el.chat.querySelectorAll('.typing');
+        if (boxes.length) boxes[boxes.length - 1].parentNode.removeChild(boxes[boxes.length - 1].parentNode);
+        ask(pq);
+      }
     });
   }).catch(function () {
     softBox('الفهرس مش متاح', 'تعذر تحميل فهرس الفتاوى. جرب تحديث الصفحة.');
