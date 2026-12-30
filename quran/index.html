@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المصحف الشريف | قناة فجر الفرقان</title>
+<meta name="description" content="مصحف كامل للقراءة على موقع قناة فجر الفرقان: ١١٤ سورة بالرسم العثماني، فهرس بالسور والأجزاء، نسخ الآيات مع المرجع، وتكبير الخط ووضع نهاري.">
+<meta name="theme-color" content="#07130f">
+<link rel="canonical" href="https://heshamman17-oss.github.io/fajr-al-furqan/quran/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="المصحف الشريف | قناة فجر الفرقان">
+<meta property="og:description" content="١١٤ سورة بالرسم العثماني، قراءة ونسخ الآيات مع المرجع.">
+<meta property="og:image" content="https://heshamman17-oss.github.io/fajr-al-furqan/assets/og.jpg">
+<link rel="icon" href="../assets/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="../assets/logo-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="quran.css">
+</head>
+<body class="qbody">
+
+<header class="nav" id="nav">
+  <a class="brand" href="../">
+    <img src="../assets/logo-96.png" alt="شعار قناة فجر الفرقان" width="44" height="44">
+    <span>فجر الفرقان</span>
+  </a>
+  <nav class="nav-links" aria-label="روابط">
+    <a href="../#videos">التلاوات</a>
+    <a href="./" aria-current="page">المصحف</a>
+    <a href="../#app">التطبيق</a>
+  </nav>
+</header>
+
+<main class="qmain">
+
+  <section id="index-view" aria-label="فهرس السور">
+    <div class="qhead">
+      <p class="kicker">اقرأ وانسخ</p>
+      <h1>المصحف الشريف</h1>
+      <p class="qsub">١١٤ سورة بالرسم العثماني. اضغط على أي آية لتحديدها، وحدد أكثر من آية لتنسخهم مع المرجع.</p>
+    </div>
+
+    <div class="searchbar">
+      <input id="search" type="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="ابحث باسم السورة أو رقمها" autocomplete="off">
+    </div>
+
+    <div class="juzbar" id="juzbar" aria-label="فهرس الأجزاء"></div>
+
+    <div class="surah-grid" id="surah-grid"></div>
+    <p class="empty" id="empty" hidden>مفيش سورة بالاسم ده.</p>
+  </section>
+
+  <section id="reader-view" hidden aria-label="قراءة السورة">
+    <div class="reader-bar">
+      <button class="rbtn" id="back" type="button">← الفهرس</button>
+      <div class="rtitle" id="reader-title"></div>
+      <div class="rtools">
+        <button class="rbtn icon" id="font-minus" type="button" aria-label="تصغير الخط">أ−</button>
+        <button class="rbtn icon" id="font-plus" type="button" aria-label="تكبير الخط">أ+</button>
+        <button class="rbtn" id="theme" type="button" aria-label="تبديل الوضع الليلي">نهاري</button>
+      </div>
+    </div>
+
+    <article class="mushaf-wrap">
+      <h2 class="surah-head" id="surah-head"></h2>
+      <p class="basmala" id="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+      <div class="mushaf" id="mushaf"></div>
+    </article>
+
+    <nav class="pager" aria-label="التنقل بين السور">
+      <button class="rbtn" id="prev" type="button">السورة السابقة</button>
+      <button class="rbtn" id="next" type="button">السورة التالية</button>
+    </nav>
+  </section>
+
+</main>
+
+<div class="copybar" id="copybar" hidden>
+  <span id="copyinfo">١ آية محددة</span>
+  <button id="copybtn" type="button">نسخ</button>
+  <button id="clearbtn" type="button" class="ghost">إلغاء</button>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="quran.js" defer></script>
+</body>
+</html>
