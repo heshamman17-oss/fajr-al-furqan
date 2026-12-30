@@ -256,15 +256,18 @@
     var payload = {
       q: q,
       cid: clientId(),
+      ip: '',
+      fp: devicePrint(),
       fatwa: state.ready ? search(q, 30) : [],
       tafsir: state.ready ? searchTafsir(q, 4) : []
     };
-
-    fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    }).then(function (r) { return r.json(); }).then(function (res) {
+    clientIp().then(function (ip) {
+      payload.ip = ip || '';
+      return fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(function (r) { return r.json(); }).then(function (res) {
       if (t && t.parentNode) t.parentNode.removeChild(t);
       if (!res || res.ok === false) {
         if (res && res.error === 'rate_limited') return softBox('استنى شوية', res.message || 'في طلبات كتير دلوقتي، جرب بعد دقيقة.');
@@ -298,6 +301,43 @@
       el.go.disabled = false;
       el.q.focus();
     });
+    });
+  }
+
+
+  /* ---------- بصمة الجهاز + الـIP (للحظر على السيرفر) ---------- */
+  var _fpCache = null;
+  function devicePrint() {
+    if (_fpCache) return _fpCache;
+    var parts = [
+      navigator.userAgent || '',
+      screen.width + 'x' + screen.height + 'x' + (screen.colorDepth || 0),
+      (Intl.DateTimeFormat().resolvedOptions().timeZone || ''),
+      (navigator.language || ''),
+      (navigator.hardwareConcurrency || 0)
+    ];
+    try {
+      var c = document.createElement('canvas');
+      c.width = 120; c.height = 30;
+      var x = c.getContext('2d');
+      x.textBaseline = 'top'; x.font = '14px Arial';
+      x.fillStyle = '#0E5A36'; x.fillRect(0, 0, 120, 30);
+      x.fillStyle = '#A2854B'; x.fillText('فجر الفرقان', 4, 4);
+      parts.push(c.toDataURL().slice(-90));
+    } catch (e) { parts.push('nocanvas'); }
+    var str = parts.join('|'), h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    _fpCache = 'f' + Math.abs(h).toString(36) + str.length.toString(36);
+    return _fpCache;
+  }
+  var _ipPromise = null;
+  function clientIp() {
+    if (_ipPromise) return _ipPromise;
+    _ipPromise = fetch('https://api.ipify.org?format=json', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return (j && j.ip) ? String(j.ip) : ''; })
+      .catch(function () { return ''; });
+    return _ipPromise;
   }
 
   function clientId() {
