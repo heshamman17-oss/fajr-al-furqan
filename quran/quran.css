@@ -12,7 +12,7 @@
 }
 .qbody.day::after{opacity:.07}
 
-.qmain{max-width:1080px;margin:0 auto;padding:clamp(16px,4vw,34px) clamp(14px,4vw,28px) 120px}
+.qmain{max-width:1080px;margin:0 auto;padding:clamp(10px,4vw,34px) clamp(10px,4vw,28px) 120px}
 .qhead{text-align:center;margin-bottom:22px}
 .qhead h1{font-size:clamp(1.9rem,6vw,2.8rem);color:var(--cream)}
 .qsub{color:var(--muted);font-size:.92rem;max-width:520px;margin:0 auto}
@@ -127,10 +127,28 @@
 }
 
 @media (max-width:520px){
-  .surah-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
-  .reader-bar{flex-wrap:wrap;top:52px}
-  .rtitle{order:-1;flex-basis:100%;text-align:center;margin-bottom:2px}
-  .mushaf{--qline:2.3;text-align:right;text-align-last:right}
+  .surah-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qhead{margin-bottom:16px}
+  .qhead h1{font-size:1.75rem}
+  .qsub{font-size:.84rem}
+  .searchbar input{padding:11px 16px;font-size:.9rem}
+
+  /* هيدر القارئ سطر واحد نحيف */
+  .reader-bar{flex-wrap:nowrap;gap:6px;padding:7px 8px;top:50px;margin-bottom:12px;border-radius:14px}
+  .rtitle{flex:1 1 auto;min-width:0;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rtools{gap:4px;flex:0 0 auto}
+  .rbtn{font-size:.76rem;padding:7px 10px}
+  .rbtn.icon{padding:7px 8px;min-width:36px}
+  #back{padding:7px 10px;font-size:.76rem}
+
+  .mushaf-wrap{padding:14px 11px;border-radius:16px}
+  .surah-head{font-size:1.15rem;margin-bottom:2px}
+  .basmala{font-size:calc(var(--qsize) * .85);margin-bottom:10px;padding-bottom:10px}
+  .mushaf{--qline:2.02;text-align:right;text-align-last:right;word-spacing:.02em}
+  .ayah .mark{min-width:1.5em;height:1.5em;font-size:.5em}
+  .pager{gap:8px}
+  .copybar span{font-size:.78rem}
+  .copybar button{padding:9px 16px;font-size:.84rem}
 }
 @media (min-width:900px){
   .surah-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
