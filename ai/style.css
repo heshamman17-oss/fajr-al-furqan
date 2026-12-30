@@ -236,6 +236,21 @@ details.more.text .inner.verbatim-in{
   font-size:16.5px;line-height:2.05;white-space:pre-wrap;word-break:break-word;padding:14px 16px;
 }
 
+
+/* قائمة ⋮ */
+.menu-wrap{position:relative}
+.menu{
+  position:absolute;top:calc(100% + 8px);left:0;z-index:40;
+  min-width:190px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 8px 26px var(--shadow);
+  padding:6px;display:flex;flex-direction:column;
+}
+.menu[hidden]{display:none}
+.menu a{
+  color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:10px;
+}
+.menu a:active,.menu a:hover{background:var(--green-soft);color:var(--green)}
+
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:.9}}

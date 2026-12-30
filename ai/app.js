@@ -15,7 +15,9 @@
     suggest: document.getElementById('suggest'),
     newChat: document.getElementById('newChat'),
     theme: document.getElementById('theme'),
-    themeIcon: document.getElementById('themeIcon')
+    themeIcon: document.getElementById('themeIcon'),
+    menuBtn: document.getElementById('menuBtn'),
+    menu: document.getElementById('menu')
   };
 
   /* ---------- تطبيع عربي ---------- */
@@ -307,6 +309,23 @@
     try { localStorage.setItem('fajr_theme', next); } catch (e) {}
     paintTheme(next);
   });
+
+  /* ---------- قائمة ⋮ ---------- */
+  function closeMenu() {
+    if (!el.menu) return;
+    el.menu.hidden = true;
+    el.menuBtn.setAttribute('aria-expanded', 'false');
+  }
+  el.menuBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = el.menu.hidden;
+    el.menu.hidden = !open;
+    el.menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', function (e) {
+    if (!el.menu.hidden && !el.menu.contains(e.target) && e.target !== el.menuBtn) closeMenu();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
 
   /* ---------- الكتابة ---------- */
   function grow() {
