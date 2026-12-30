@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var API = 'https://script.google.com/macros/s/AKfycbxGEmQpIMGmEwwyAcMifT7UxDGV4zIOsz_pqNmt4ndSHetn43HXMMoe7BXwnIQFsjr5/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbwvedsT65IDHtraBCDYO492sG7oorlAZ4p5e6EiwFMaKeZUa4HuZlKitxBZh07Njqvd/exec';
   var FATWA_URL = 'https://mostafaaladwy.com/fatwa/';
 
   var state = { docs: [], postings: {}, df: {}, n: 0, ready: false, tafsir: [], busy: false };
