@@ -180,26 +180,38 @@
     var html = aiHead();
     var sources = res.sources || [];
 
+    // 1) الخلاصة الأول (من كلام الشيخ، ومعلَّم إنها خلاصة)
+    if (res.summary) {
+      html += '<div class="answer-summary"><span class="lbl">' + esc(res.summary_label || 'خلاصة من كلام الشيخ') + '</span>' +
+        '<p>' + esc(res.summary) + '</p></div>';
+    }
+
+    // 2) النص الحرفي للشيخ
     sources.forEach(function (s) {
       var isTaf = s.type === 'tafsir';
       var title = isTaf ? 'تفسير: ' + (s.title || '') : (s.title || 'فتوى');
       var meta = isTaf
         ? 'قناة الشيخ مصطفى العدوي' + (s.timestamp_label ? ' · ' + s.timestamp_label : '')
         : (s.number ? 'فتوى رقم ' + s.number : '') + (s.date ? ' · ' + s.date : '');
+      var body = s.text ? esc(s.text) : esc(res.notice || 'التفريغ النصي مش متاح دلوقتي.');
+      var head = '<span class="from"><b>' + esc(title) + '</b>' + (meta ? ' — ' + esc(meta) : '') + '</span>';
 
-      html += '<div class="verbatim"><span class="from"><b>' + esc(title) + '</b>' +
-        (meta ? ' — ' + esc(meta) : '') + '</span>' +
-        (s.text ? esc(s.text) : esc(res.notice || 'التفريغ النصي مش متاح دلوقتي.')) + '</div>';
-
-      html += '<div class="src"><span>المصدر:</span><a target="_blank" rel="noopener" href="' + esc(s.url) + '">' +
-        (isTaf ? 'الفيديو على يوتيوب' : 'صفحة الفتوى على موقعه') + ' ↗</a>' +
-        (isTaf && s.site_url ? '<span>·</span><a target="_blank" rel="noopener" href="' + esc(s.site_url) + '">صفحة الفيديو على موقعه ↗</a>' : '') +
-        '</div>';
+      if (s.text && s.text.length > 700) {
+        html += '<details class="more text"><summary>النص الكامل من كلام الشيخ</summary>' +
+          '<div class="inner verbatim-in">' + head + body + '</div></details>';
+      } else {
+        html += '<div class="verbatim">' + head + body + '</div>';
+      }
     });
 
-    if (res.summary) {
-      html += '<details class="more"><summary>' + esc(res.summary_label || 'خلاصة من كلام الشيخ') + '</summary>' +
-        '<div class="inner">' + esc(res.summary) + '</div></details>';
+    // 3) المصادر في الآخر خالص
+    if (sources.length) {
+      html += '<div class="srcs">' + sources.map(function (s) {
+        var isTaf = s.type === 'tafsir';
+        return '<a target="_blank" rel="noopener" href="' + esc(s.url) + '">' +
+          (isTaf ? 'الفيديو على يوتيوب' : 'صفحة الفتوى على موقعه') + ' ↗</a>' +
+          (isTaf && s.site_url ? '<a target="_blank" rel="noopener" href="' + esc(s.site_url) + '">صفحة الفيديو على موقعه ↗</a>' : '');
+      }).join('') + '</div>';
     }
 
     if (res.alternates && res.alternates.length) {
