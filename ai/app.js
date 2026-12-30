@@ -272,6 +272,8 @@
       }
       if (res.verdict === 'fatwa' || res.verdict === 'tafsir') return renderAnswer(res);
       if (res.verdict === 'none') {
+        var yt = 'https://www.youtube.com/@ftawamostafaaladwy/search?query=' + encodeURIComponent(q.slice(0, 60));
+        var ytLine = '<div class="srcs"><a target="_blank" rel="noopener" href="' + esc(yt) + '">دور على القناة ↗</a></div>';
         var bks = refMatch(q, state.books, 2), vds = refMatch(q, state.videos, 2);
         var extra = '';
         if (bks.length || vds.length) {
@@ -280,7 +282,7 @@
             vds.map(function (v) { return '<a target="_blank" rel="noopener" href="' + esc(v.u) + '">فيديو: ' + esc(v.t) + ' ↗</a>'; }).join('') +
             '</div>';
         }
-        return softBox('', esc(res.message || 'مفيش فتوى ولا تفسير للشيخ مصطفى العدوي عن الموضوع ده في مصادره الرسمية.') + extra, true);
+        return softBox('', esc('مفيش فتوى مكتوبة عندي عن الموضوع ده في مصادر الشيخ الرسمية.') + extra + ytLine, true);
       }
       if (res.verdict === 'about') {
         var url = res.contact_url || 'https://heshamman17-oss.github.io/store/contact.html';
