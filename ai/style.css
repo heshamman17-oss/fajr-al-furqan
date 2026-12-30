@@ -208,6 +208,12 @@ details.more .inner a:last-child{border-bottom:0}
 .tiny{margin:8px 4px 0;font-size:11.5px;color:var(--faint);text-align:center;line-height:1.7}
 .tiny a{color:var(--muted)}
 
+
+/* مراجع: كتب وفيديوهات */
+.refs{margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.refs a{color:var(--green);text-decoration:none;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line);line-height:1.7}
+.refs a:last-child{border-bottom:0}
+
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:.9}}

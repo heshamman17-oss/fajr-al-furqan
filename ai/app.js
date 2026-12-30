@@ -5,7 +5,7 @@
 
   var API = 'https://script.google.com/macros/s/AKfycbwvedsT65IDHtraBCDYO492sG7oorlAZ4p5e6EiwFMaKeZUa4HuZlKitxBZh07Njqvd/exec';
 
-  var state = { docs: [], postings: {}, df: {}, n: 0, ready: false, tafsir: [], busy: false };
+  var state = { docs: [], postings: {}, df: {}, n: 0, ready: false, tafsir: [], books: [], videos: [], busy: false };
   var el = {
     form: document.getElementById('form'),
     q: document.getElementById('q'),
@@ -96,6 +96,32 @@
     return scored.slice(0, limit || 6).map(function (p) {
       return { v: p[0][0], t: p[0][1], u: p[0][3] };
     });
+  }
+
+  /* ---------- كتب ومرئيات (مراجع، مش فتاوى) ---------- */
+  function loadRefs() {
+    fetch('data/books-index.json').then(function (r) { return r.json(); }).then(function (b) {
+      state.books = (b.items || []).map(function (it) { return { id: it[0], t: it[1], u: it[2] }; });
+    }).catch(function () {});
+    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 2500); };
+    idle(function () {
+      fetch('data/videos-index.json').then(function (r) { return r.json(); }).then(function (v) {
+        state.videos = (v.items || []).map(function (it) { return { id: it[0], t: it[1], u: it[3] }; });
+      }).catch(function () {});
+    });
+  }
+
+  function refMatch(q, list, limit) {
+    var qt = tokens(q);
+    if (!qt.length || !list.length) return [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var tt = tokens(list[i].t), sc = 0;
+      for (var a = 0; a < qt.length; a++) if (tt.indexOf(qt[a]) >= 0) sc++;
+      if (sc >= 2) out.push([list[i], sc]);
+    }
+    out.sort(function (x, y) { return y[1] - x[1]; });
+    return out.slice(0, limit || 2).map(function (p) { return p[0]; });
   }
 
   /* ---------- أدوات ---------- */
@@ -216,7 +242,17 @@
         return softBox('حصلت مشكلة', 'مش قادر أوصل للمحرك دلوقتي. جرب تاني.');
       }
       if (res.verdict === 'fatwa' || res.verdict === 'tafsir') return renderAnswer(res);
-      if (res.verdict === 'none') return softBox('', res.message || 'مفيش فتوى ولا تفسير للشيخ مصطفى العدوي عن الموضوع ده في مصادره الرسمية.');
+      if (res.verdict === 'none') {
+        var bks = refMatch(q, state.books, 2), vds = refMatch(q, state.videos, 2);
+        var extra = '';
+        if (bks.length || vds.length) {
+          extra = '<div class="note" style="margin-top:10px">بس ممكن تلاقي في كلام الشيخ هنا:</div><div class="refs">' +
+            bks.map(function (b) { return '<a target="_blank" rel="noopener" href="' + esc(b.u) + '">كتاب: ' + esc(b.t) + ' ↗</a>'; }).join('') +
+            vds.map(function (v) { return '<a target="_blank" rel="noopener" href="' + esc(v.u) + '">فيديو: ' + esc(v.t) + ' ↗</a>'; }).join('') +
+            '</div>';
+        }
+        return softBox('', esc(res.message || 'مفيش فتوى ولا تفسير للشيخ مصطفى العدوي عن الموضوع ده في مصادره الرسمية.') + extra, true);
+      }
       if (res.verdict === 'about') {
         var url = res.contact_url || 'https://heshamman17-oss.github.io/store/contact.html';
         return softBox('', esc(res.message || 'المبرمج: هشام مصطفى.') + '<br><a href="' + esc(url) + '" target="_blank" rel="noopener">صفحة التواصل</a>', true);
@@ -298,6 +334,7 @@
     build(d);
     return fetch('data/tafsir-index.json').then(function (r) { return r.json(); }).then(function (t) {
       state.tafsir = (t.items || []);
+      loadRefs();
     });
   }).catch(function () {
     softBox('الفهرس مش متاح', 'تعذر تحميل فهرس الفتاوى. جرب تحديث الصفحة.');
