@@ -1,0 +1,31 @@
+name: تحديث آخر الفيديوهات
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: جلب آخر الفيديوهات من يوتيوب
+        run: python scripts/refresh_videos.py
+      - name: حفظ التغييرات
+        run: |
+          git config user.name "fajr-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "لا يوجد جديد"
+          else
+            git commit -m "تحديث آخر التلاوات والشورتس"
+            git push
+          fi
