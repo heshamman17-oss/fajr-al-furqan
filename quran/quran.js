@@ -5,7 +5,9 @@
   var data = null;
   var current = 0;
   var sel = new Set();
-  var size = parseInt(localStorage.getItem('quranSize') || '25', 10);
+  var savedSize = localStorage.getItem('quranSize');
+  var size = savedSize ? parseInt(savedSize, 10)
+    : (window.innerWidth <= 520 ? 21 : 25);
 
   var $ = function (id) { return document.getElementById(id); };
   var idxView = $('index-view'), readerView = $('reader-view');
