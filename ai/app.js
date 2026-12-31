@@ -5,7 +5,7 @@
 
   var API = 'https://script.google.com/macros/s/AKfycbwvedsT65IDHtraBCDYO492sG7oorlAZ4p5e6EiwFMaKeZUa4HuZlKitxBZh07Njqvd/exec';
 
-  var state = { docs: [], postings: {}, df: {}, n: 0, ready: false, tafsir: [], books: [], videos: [], busy: false, pending: null };
+  var state = { docs: [], postings: {}, df: {}, n: 0, ready: false, tafsir: [], books: [], videos: [], busy: false, pending: null, history: [] };
   var el = {
     form: document.getElementById('form'),
     q: document.getElementById('q'),
@@ -233,6 +233,9 @@
   /* ---------- السؤال ---------- */
   function ask(q) {
     if (state.busy) return;
+    var prevCtx = state.history.slice(-4);
+    state.history.push(q);
+    if (state.history.length > 8) state.history = state.history.slice(-8);
     if (!state.ready) {
       // الفهرس لسه بيتحمّل: نسأل بعد ما يخلص بدل ما نرد «مفيش» غلط
       if (state.pending) return;
@@ -258,6 +261,7 @@
       cid: clientId(),
       ip: '',
       fp: devicePrint(),
+      ctx: prevCtx,
       fatwa: state.ready ? search(q, 30) : [],
       tafsir: state.ready ? searchTafsir(q, 4) : []
     };
@@ -271,7 +275,7 @@
       if (t && t.parentNode) t.parentNode.removeChild(t);
       if (!res || res.ok === false) {
         if (res && res.error === 'rate_limited') return softBox('استنى شوية', res.message || 'في طلبات كتير دلوقتي، جرب بعد دقيقة.');
-        return softBox('حصلت مشكلة', 'مش قادر أوصل للمحرك دلوقتي. جرب تاني.');
+        return softBox('', (res && res.message) ? res.message : 'الخدمة مشغولة دلوقتي — جرّب تاني بعد شوية.');
       }
       if (res.verdict === 'fatwa' || res.verdict === 'tafsir') return renderAnswer(res);
       if (res.verdict === 'none') {
@@ -287,6 +291,8 @@
         }
         return softBox('', esc('مفيش فتوى مكتوبة عندي عن الموضوع ده في مصادر الشيخ الرسمية.') + extra + ytLine, true);
       }
+      if (res.verdict === 'clarify') return softBox('', res.message || 'وضّح سؤالك أكتر؟');
+      if (res.verdict === 'busy') return softBox('', res.message || 'الخدمة مشغولة دلوقتي — جرّب تاني بعد شوية.');
       if (res.verdict === 'about') {
         var url = res.contact_url || 'https://heshamman17-oss.github.io/store/contact.html';
         return softBox('', esc(res.message || 'المبرمج: هشام مصطفى.') + '<br><a href="' + esc(url) + '" target="_blank" rel="noopener">صفحة التواصل</a>', true);
@@ -295,7 +301,7 @@
       return softBox('', res.message || '');
     }).catch(function () {
       if (t && t.parentNode) t.parentNode.removeChild(t);
-      softBox('مش قادر أوصل للمحرك', 'اتأكد من الاتصال وجرب تاني.');
+      softBox('', 'النت عندك واقع شكله كده — جرّب تاني بعد شوية.');
     }).then(function () {
       state.busy = false;
       el.go.disabled = false;
