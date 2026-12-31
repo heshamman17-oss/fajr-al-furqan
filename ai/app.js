@@ -3,7 +3,13 @@
 (function () {
   'use strict';
 
-  var API = 'https://script.google.com/macros/s/AKfycbxZAJ89da7o3E1vc5M2_RertkJVJXFUw3_AY2Y_5rIlwb-enVUzcenAn0tdqlSFd-nn/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbzFM1DIRWgHhOZaDrlaS_STQS6OC98vaDpYDCEduthINgd3dsr3V17X9-_O7LpLUPWQ/exec';
+  // رابط المحرك بيتقرا من ملف صغير، فالتغيير في المحرك مش محتاج تعديل الصفحة
+  try {
+    fetch('data/engine.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) {
+      if (c && typeof c.url === 'string' && /^https:\/\/script\.google\.com\/macros\/s\//.test(c.url)) API = c.url;
+    }).catch(function () {});
+  } catch (e) {}
 
   var state = { docs: [], postings: {}, df: {}, n: 0, ready: false, tafsir: [], books: [], videos: [], busy: false, pending: null, history: [] };
   var el = {
