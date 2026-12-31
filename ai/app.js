@@ -120,7 +120,8 @@
     for (var i = 0; i < list.length; i++) {
       var tt = tokens(list[i].t), sc = 0;
       for (var a = 0; a < qt.length; a++) if (tt.indexOf(qt[a]) >= 0) sc++;
-      if (sc >= 2) out.push([list[i], sc]);
+      // لازم المرجع يكون عن نفس الموضوع: نص كلمات السؤال على الأقل موجود في عنوانه
+      if (sc >= 2 && (sc / qt.length) >= 0.5) out.push([list[i], sc]);
     }
     out.sort(function (x, y) { return y[1] - x[1]; });
     return out.slice(0, limit || 2).map(function (p) { return p[0]; });
