@@ -251,7 +251,8 @@
     if (!res.summary && fatwaText) {
       html += '<div class="fallback-body">' + esc(fatwaText) + '</div>';
     } else if (!res.summary && !fatwaText && !rulingWord) {
-      html += '<div class="fallback-body">مش قادر أطلع إجابة واضحة، جرّب تصيغ السؤال بشكل تاني.</div>';
+      html += '<div class="ruling">وضّح</div>' +
+        '<div class="fallback-body">مفيش فتوى مكتوبة عندي تطابق سؤالك. جرّب تصيغ السؤال بشكل تاني.</div>';
     }
 
     // 4) زرار «المصادر»: الاقتباس الحرفي واللينك ورقم الفتوى وتاريخها جواه
