@@ -193,23 +193,36 @@
   }
 
   /* ---------- عرض الرد ---------- */
+  // الحكم من نص الفتوى: كلمات صريحة موجودة حرفيًا في كلام الشيخ، وإلا مفيش حكم
+  function rulingFromText(t) {
+    t = String(t || '');
+    if (!t) return '';
+    if (/(لا\s+يجوز|لا\s+يحل|محرم|حرام|منهي\s+عنه|يأثم|إثم)/.test(t)) return 'حرام';
+    if (/(واجب|فرض)/.test(t)) return 'واجب';
+    if (/(مستحب|يستحب|سنة)/.test(t)) return 'مستحب';
+    if (/(مكروه|يكره)/.test(t)) return 'مكروه';
+    if (/(حلال|مباح)/.test(t)) return 'حلال';
+    if (/(^|[^ا])\s*يجوز/.test(t)) return 'حلال';
+    return '';
+  }
+
   function renderAnswer(res) {
     var wrap = document.createElement('div');
     wrap.className = 'msg-ai';
     var html = aiHead();
     var sources = res.sources || [];
 
-    // 1) أول كلمة في الرد = الحكم نفسه
-    if (res.ruling) html += '<div class="ruling">' + esc(res.ruling) + '</div>';
-
-    // 2) بعدها الخلاصة (٢-٤ سطور من كلام الشيخ)
-    if (res.summary) {
-      html += '<div class="answer-summary"><p>' + esc(res.summary) + '</p></div>';
+    // الحكم: بناخده من نص الفتوى نفسه بالكلمات الصريحة بس — مفيش أي استنتاج من برّه
+    var fatwaText = '';
+    for (var st0 = 0; st0 < sources.length; st0++) {
+      if (sources[st0] && sources[st0].type !== 'tafsir' && sources[st0].text) { fatwaText = sources[st0].text; break; }
     }
+    var rulingWord = res.ruling || rulingFromText(fatwaText);
 
-    // 3) آخر سطر توضيحي: الحالة أو الشرط اللي الحكم بيتغير فيه
-    if (res.condition) html += '<div class="cond">' + esc(res.condition) + '</div>';
-    // شروط السؤال: مذكورة في الفتوى ✓ / الفتوى مابتعرّضش لها ✗
+    // 1) أول حاجة في الكارت: الحكم نفسه
+    if (rulingWord) html += '<div class="ruling">' + esc(rulingWord) + '</div>';
+
+    // 2) شروط سؤالك: مذكورة في الفتوى ✓ / الفتوى مابتعرّضش لها ✗
     if (res.conds && res.conds.length) {
       html += '<div class="conds"><div class="conds-h">شروط سؤالك:</div>' +
         res.conds.map(function (c) {
@@ -221,12 +234,15 @@
         }).join('') + '</div>';
     }
 
-    // لو مفيش حكم ولا خلاصة: نعرض نص الفتوى نفسه بدل كارت فاضي
-    if (!res.ruling && !res.summary && !res.condition) {
-      var firstTxt = '';
-      for (var si2 = 0; si2 < sources.length; si2++) { if (sources[si2] && sources[si2].text) { firstTxt = sources[si2].text; break; } }
-      if (firstTxt) html += '<div class="fallback-body">' + esc(firstTxt) + '</div>';
-      else html += '<div class="fallback-body">مش قادر أطلع إجابة واضحة، جرّب تصيغ السؤال بشكل تاني.</div>';
+    // 3) الخلاصة لو موجودة، ولو مفيش: نص الفتوى نفسه
+    if (res.summary) {
+      html += '<div class="answer-summary"><p>' + esc(res.summary) + '</p></div>';
+    }
+    if (res.condition) html += '<div class="cond">' + esc(res.condition) + '</div>';
+    if (!res.summary && fatwaText) {
+      html += '<div class="fallback-body">' + esc(fatwaText) + '</div>';
+    } else if (!res.summary && !fatwaText && !rulingWord) {
+      html += '<div class="fallback-body">مش قادر أطلع إجابة واضحة، جرّب تصيغ السؤال بشكل تاني.</div>';
     }
 
     // 4) زرار «المصادر»: الاقتباس الحرفي واللينك ورقم الفتوى وتاريخها جواه
@@ -259,7 +275,7 @@
     if (res.notice) html += '<p class="note">' + esc(res.notice) + '</p>';
 
     // زرار نسخ صغير تحت الرد: بينسخ الحكم + الخلاصة + سطر الشرط بس
-    var copyTxt = [res.ruling, res.summary, res.condition].filter(Boolean).join('\n');
+    var copyTxt = [rulingWord, res.summary, res.condition].filter(Boolean).join('\n');
     if (copyTxt) {
       html += '<button type="button" class="copy-btn" aria-label="نسخ الرد">' +
         '<span class="ico" aria-hidden="true">⧉</span><span class="lbl">نسخ</span></button>';
@@ -367,7 +383,7 @@
       }
       if (res.verdict === 'clarify') {
         var sg = res.suggestions || [];
-        var body = esc(res.message || 'وضّح سؤالك أكتر؟');
+        var body = '<div class="ruling">وضّح</div>' + esc(res.message || 'وضّح سؤالك أكتر؟');
         if (sg.length) {
           body += '<div class="sugg"><div class="sugg-h">مفيش فتوى عامة في الموضوع ده، بس دي فتاوى قريبة (مش إجابة على سؤالك):</div>' +
             sg.slice(0, 3).map(function (x) {
