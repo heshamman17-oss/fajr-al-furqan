@@ -316,3 +316,11 @@ details.more.text .inner.verbatim-in{
 .retry-btn{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:12px;border:1px solid #0E5A36;background:#0E5A36;color:#fff;font-family:inherit;font-size:14px;cursor:pointer}
 .retry-btn:hover{opacity:.9}
 html[data-theme="dark"] .retry-btn{background:#A2854B;border-color:#A2854B;color:#101210}
+
+/* اقتراحات «فتاوى قريبة» تحت كارت وضّح */
+.sugg{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(162,133,75,.45)}
+.sugg-h{font-size:13px;color:#6b6b63;margin-bottom:8px;line-height:1.7}
+.sugg a{display:block;margin:6px 0;color:#0E5A36;font-size:14px;text-decoration:none;line-height:1.7}
+.sugg a:hover{text-decoration:underline}
+html[data-theme="dark"] .sugg-h{color:#a9a9a0}
+html[data-theme="dark"] .sugg a{color:#c8b184}

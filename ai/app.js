@@ -354,7 +354,17 @@
         }
         return softBox('', esc('مفيش فتوى مكتوبة عندي عن الموضوع ده في مصادر الشيخ الرسمية.') + extra + ytLine, true);
       }
-      if (res.verdict === 'clarify') return softBox('', res.message || 'وضّح سؤالك أكتر؟');
+      if (res.verdict === 'clarify') {
+        var sg = res.suggestions || [];
+        var body = esc(res.message || 'وضّح سؤالك أكتر؟');
+        if (sg.length) {
+          body += '<div class="sugg"><div class="sugg-h">مفيش فتوى عامة في الموضوع ده، بس دي فتاوى قريبة (مش إجابة على سؤالك):</div>' +
+            sg.slice(0, 3).map(function (x) {
+              return '<a target="_blank" rel="noopener" href="' + esc(x.url) + '">' + esc(x.t) + ' ↗</a>';
+            }).join('') + '</div>';
+        }
+        return softBox('', body, true);
+      }
       if (res.verdict === 'busy') return softBox('', res.message || 'الخدمة مشغولة دلوقتي — جرّب تاني بعد شوية.');
       if (res.verdict === 'about') {
         var url = res.contact_url || 'https://heshamman17-oss.github.io/store/contact.html';
