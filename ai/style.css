@@ -311,3 +311,8 @@ details.more.text .inner.verbatim-in{
   background:var(--card-soft);border:1px solid var(--line);border-radius:12px;
   padding:12px 14px;margin:6px 0 4px;white-space:pre-wrap;
 }
+
+/* زرار إعادة السؤال (كارت بديل ممنوع يبقى فاضي) */
+.retry-btn{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:12px;border:1px solid #0E5A36;background:#0E5A36;color:#fff;font-family:inherit;font-size:14px;cursor:pointer}
+.retry-btn:hover{opacity:.9}
+html[data-theme="dark"] .retry-btn{background:#A2854B;border-color:#A2854B;color:#101210}

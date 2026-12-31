@@ -175,6 +175,23 @@
     return d;
   }
 
+  /* ---------- كارت فاضي ممنوع: رسالة + زرار إعادة ---------- */
+  function retryBox() {
+    var d = document.createElement('div');
+    d.className = 'msg-ai';
+    d.innerHTML = aiHead() + '<div class="msg-soft"><b>مش قادر أطلع إجابة دلوقتي</b>' +
+      '<p>جرّب تصيغ السؤال تاني، أو ابعت نفس السؤال تاني بعد لحظة.</p>' +
+      '<button type="button" class="retry-btn">إعادة السؤال</button></div>';
+    var b = d.querySelector('.retry-btn');
+    if (b) b.addEventListener('click', function () {
+      var last = state.history.length ? state.history[state.history.length - 1] : '';
+      if (last) ask(last);
+    });
+    el.chat.appendChild(d);
+    toBottom();
+    return d;
+  }
+
   /* ---------- عرض الرد ---------- */
   function renderAnswer(res) {
     var wrap = document.createElement('div');
@@ -323,7 +340,7 @@
         if (res && res.error === 'rate_limited') return softBox('استنى شوية', res.message || 'في طلبات كتير دلوقتي، جرب بعد دقيقة.');
         return softBox('', (res && res.message) ? res.message : 'الخدمة مشغولة دلوقتي — جرّب تاني بعد شوية.');
       }
-      if (res.verdict === 'fatwa' || res.verdict === 'tafsir') return renderAnswer(res);
+      if (res.verdict === 'fatwa' || res.verdict === 'tafsir' || res.verdict === 'both' || (res.sources && res.sources.length)) return renderAnswer(res);
       if (res.verdict === 'none') {
         var yt = 'https://www.youtube.com/@ftawamostafaaladwy/search?query=' + encodeURIComponent(q.slice(0, 60));
         var ytLine = '<div class="srcs"><a target="_blank" rel="noopener" href="' + esc(yt) + '">دور على القناة ↗</a></div>';
@@ -344,7 +361,8 @@
         return softBox('', esc(res.message || 'المبرمج: هشام مصطفى.') + '<br><a href="' + esc(url) + '" target="_blank" rel="noopener">صفحة التواصل</a>', true);
       }
       if (res.verdict === 'banned') return softBox('', res.message || '');
-      return softBox('', res.message || '');
+      if (res.message) return softBox('', res.message);
+      return retryBox();
     }).catch(function () {
       if (t && t.parentNode) t.parentNode.removeChild(t);
       softBox('', 'النت عندك واقع شكله كده — جرّب تاني بعد شوية.');
