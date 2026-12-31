@@ -158,7 +158,12 @@
   function typing() {
     var d = document.createElement('div');
     d.className = 'msg-ai';
-    d.innerHTML = aiHead() + '<div class="typing"><i></i><i></i><i></i></div>';
+    d.innerHTML = aiHead() + '<div class="typing"><i></i><i></i><i></i></div>' +
+      '<div class="typing-note">لحظة واحدة…</div>';
+    setTimeout(function () {
+      var nt = d.querySelector('.typing-note');
+      if (nt && d.parentNode) nt.textContent = 'بفكر في سؤالك…';
+    }, 10000);
     el.chat.appendChild(d);
     toBottom();
     return d;

@@ -337,3 +337,7 @@ html[data-theme="dark"] .conds{background:rgba(162,133,75,.12);border-color:rgba
 html[data-theme="dark"] .conds-h,html[data-theme="dark"] .cond-row .note{color:#a9a9a0}
 html[data-theme="dark"] .cond-row.ok .mark{color:#7fc79b}
 html[data-theme="dark"] .cond-row.miss .mark{color:#e08a8a}
+
+/* نص تحت النقط */
+.typing-note{font-size:13px;color:#8a8a80;margin:6px 0 2px;padding-inline-start:4px;}
+body.dark .typing-note{color:#9a9a90;}
