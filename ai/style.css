@@ -304,3 +304,10 @@ details.more.text .inner.verbatim-in{
 .copy-btn.done{background:var(--green-soft);color:var(--green);border-color:rgba(14,90,54,.35)}
 [data-theme="dark"] .copy-btn{border-color:var(--line);color:var(--muted)}
 [data-theme="dark"] .copy-btn.done{background:rgba(62,156,110,.15);color:#7FC79C}
+
+/* ---------- نص احتياطي لو مفيش حكم/خلاصة ---------- */
+.fallback-body{
+  font-size:15.5px;line-height:1.95;color:var(--ink);
+  background:var(--card-soft);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;margin:6px 0 4px;white-space:pre-wrap;
+}

@@ -193,6 +193,14 @@
     // 3) آخر سطر توضيحي: الحالة أو الشرط اللي الحكم بيتغير فيه
     if (res.condition) html += '<div class="cond">' + esc(res.condition) + '</div>';
 
+    // لو مفيش حكم ولا خلاصة: نعرض نص الفتوى نفسه بدل كارت فاضي
+    if (!res.ruling && !res.summary && !res.condition) {
+      var firstTxt = '';
+      for (var si2 = 0; si2 < sources.length; si2++) { if (sources[si2] && sources[si2].text) { firstTxt = sources[si2].text; break; } }
+      if (firstTxt) html += '<div class="fallback-body">' + esc(firstTxt) + '</div>';
+      else html += '<div class="fallback-body">مش قادر أطلع إجابة واضحة، جرّب تصيغ السؤال بشكل تاني.</div>';
+    }
+
     // 4) زرار «المصادر»: الاقتباس الحرفي واللينك ورقم الفتوى وتاريخها جواه
     if (sources.length) {
       var inner = sources.map(function (s) {
@@ -275,18 +283,18 @@
     state.history.push(q);
     if (state.history.length > 8) state.history = state.history.slice(-8);
     if (!state.ready) {
-      // الفهرس لسه بيتحمّل: نسأل بعد ما يخلص بدل ما نرد «مفيش» غلط
+      // الفهرس مش شرط: المحرك بيدوّر على السيرفر. نستنى لحظة بس، وبعدين نسأل عادي
       if (state.pending) return;
       state.pending = q;
       addUser(q);
       var w = typing();
       setTimeout(function () {
-        if (!state.ready) {
-          if (w && w.parentNode) w.parentNode.removeChild(w);
-          softBox('', 'الفهرس لسه بيتحمّل… استنى ثانية وجرب تاني.');
+        if (state.pending === q) {
           state.pending = null;
+          if (w && w.parentNode) w.parentNode.removeChild(w.parentNode || w);
+          ask(q);
         }
-      }, 12000);
+      }, 2500);
       return;
     }
     state.busy = true;
@@ -476,6 +484,15 @@
       }
     });
   }).catch(function () {
-    softBox('الفهرس مش متاح', 'تعذر تحميل فهرس الفتاوى. جرب تحديث الصفحة.');
+    // الفهرس محلي للسرعة بس. لو فشل تحميله، الصفحة تكمل عادي والمحرك يدوّر على السيرفر
+    state.ready = true;
+    state.docs = state.docs || [];
+    if (state.pending) {
+      var pq2 = state.pending;
+      state.pending = null;
+      var boxes2 = el.chat.querySelectorAll('.typing');
+      if (boxes2.length) boxes2[boxes2.length - 1].parentNode.removeChild(boxes2[boxes2.length - 1].parentNode);
+      ask(pq2);
+    }
   });
 })();
