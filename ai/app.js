@@ -194,6 +194,15 @@
 
   /* ---------- عرض الرد ---------- */
   // الحكم من نص الفتوى: كلمات صريحة موجودة حرفيًا في كلام الشيخ، وإلا مفيش حكم
+  // لو مفيش كلمة حكم صريحة: أول جملة من كلام الشيخ نفسه كسطر الحكم (حرفية، بدون أي صياغة)
+  function firstRuling_(t) {
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    var m = t.match(/^.{12,160}?[.؟!]/);
+    var out = m ? m[0] : t.slice(0, 140);
+    return out.replace(/[.؟!]$/, '').trim();
+  }
+
   function rulingFromText(t) {
     t = String(t || '');
     if (!t) return '';
@@ -217,7 +226,7 @@
     for (var st0 = 0; st0 < sources.length; st0++) {
       if (sources[st0] && sources[st0].type !== 'tafsir' && sources[st0].text) { fatwaText = sources[st0].text; break; }
     }
-    var rulingWord = res.ruling || rulingFromText(fatwaText);
+    var rulingWord = res.ruling || rulingFromText(fatwaText) || firstRuling_(fatwaText);
 
     // 1) أول حاجة في الكارت: الحكم نفسه
     if (rulingWord) html += '<div class="ruling">' + esc(rulingWord) + '</div>';
