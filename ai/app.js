@@ -222,9 +222,50 @@
 
     if (res.notice) html += '<p class="note">' + esc(res.notice) + '</p>';
 
+    // زرار نسخ صغير تحت الرد: بينسخ الحكم + الخلاصة + سطر الشرط بس
+    var copyTxt = [res.ruling, res.summary, res.condition].filter(Boolean).join('\n');
+    if (copyTxt) {
+      html += '<button type="button" class="copy-btn" aria-label="نسخ الرد">' +
+        '<span class="ico" aria-hidden="true">⧉</span><span class="lbl">نسخ</span></button>';
+    }
+
     wrap.innerHTML = html;
+    var cb = wrap.querySelector('.copy-btn');
+    if (cb) {
+      cb.addEventListener('click', function () { copyText(copyTxt, cb); });
+    }
     el.chat.appendChild(wrap);
     toBottom();
+  }
+
+  /* ---------- نسخ نص الرد ---------- */
+  function copyText(t, btn) {
+    var lbl = btn.querySelector('.lbl');
+    var flash = function () {
+      btn.classList.add('done');
+      lbl.textContent = 'تم النسخ';
+      setTimeout(function () { btn.classList.remove('done'); lbl.textContent = 'نسخ'; }, 1000);
+    };
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = t;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, t.length);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        flash();
+      } catch (e) {}
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(flash).catch(fallback);
+    } else {
+      fallback();
+    }
   }
 
   /* ---------- السؤال ---------- */
