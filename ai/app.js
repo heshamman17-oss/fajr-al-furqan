@@ -206,11 +206,11 @@
   function rulingFromText(t) {
     t = String(t || '');
     if (!t) return '';
-    if (/(لا\s+يجوز|لا\s+يحل|محرم|حرام|منهي\s+عنه|يأثم|إثم)/.test(t)) return 'حرام';
-    if (/(واجب|فرض)/.test(t)) return 'واجب';
-    if (/(مستحب|يستحب|سنة)/.test(t)) return 'مستحب';
-    if (/(مكروه|يكره)/.test(t)) return 'مكروه';
-    if (/(حلال|مباح)/.test(t)) return 'حلال';
+    if (/(تحريم|تحرم|محرم|محرّم|حرام|لا\s+يجوز|لا\s+يحل|منهي\s+عنه)/.test(t)) return 'حرام';
+    if (/(وجوب|يجب|واجب|فرض)/.test(t)) return 'واجب';
+    if (/(استحباب|يستحب|مستحب|سنة)/.test(t)) return 'مستحب';
+    if (/(كراهة|يكره|مكروه)/.test(t)) return 'مكروه';
+    if (/(إباحة|مباح|حلال|لا\s+بأس)/.test(t)) return 'حلال';
     if (/(^|[^ا])\s*يجوز/.test(t)) return 'حلال';
     return '';
   }
@@ -221,17 +221,19 @@
     var html = aiHead();
     var sources = res.sources || [];
 
-    // الحكم: بناخده من نص الفتوى نفسه بالكلمات الصريحة بس — مفيش أي استنتاج من برّه
+    // الحكم: بناخده من جذور صريحة في كلام الشيخ بس — مفيش أي استنتاج
     var fatwaText = '';
     for (var st0 = 0; st0 < sources.length; st0++) {
       if (sources[st0] && sources[st0].type !== 'tafsir' && sources[st0].text) { fatwaText = sources[st0].text; break; }
     }
-    var rulingWord = res.ruling || rulingFromText(fatwaText) || firstRuling_(fatwaText);
+    var rulingWord = res.ruling || rulingFromText(fatwaText);
+    var emptyCard = !fatwaText && !res.summary;
+    if (emptyCard && (res.verdict === 'fatwa' || res.verdict === 'both')) rulingWord = rulingWord || 'وضّح';
 
-    // 1) أول حاجة في الكارت: الحكم نفسه
+    // 1) أول حاجة: الحكم (كلمة واحدة) أو «وضّح»
     if (rulingWord) html += '<div class="ruling">' + esc(rulingWord) + '</div>';
 
-    // 2) شروط سؤالك: مذكورة في الفتوى ✓ / الفتوى مابتعرّضش لها ✗
+    // 2) شروط سؤالك
     if (res.conds && res.conds.length) {
       html += '<div class="conds"><div class="conds-h">شروط سؤالك:</div>' +
         res.conds.map(function (c) {
@@ -243,16 +245,20 @@
         }).join('') + '</div>';
     }
 
-    // 3) الخلاصة لو موجودة، ولو مفيش: نص الفتوى نفسه
+    // 3) الخلاصة أو نص الفتوى — مرة واحدة بس، مفيش تكرار
     if (res.summary) {
       html += '<div class="answer-summary"><p>' + esc(res.summary) + '</p></div>';
     }
     if (res.condition) html += '<div class="cond">' + esc(res.condition) + '</div>';
-    if (!res.summary && fatwaText) {
-      html += '<div class="fallback-body">' + esc(fatwaText) + '</div>';
-    } else if (!res.summary && !fatwaText && !rulingWord) {
-      html += '<div class="ruling">وضّح</div>' +
-        '<div class="fallback-body">مفيش فتوى مكتوبة عندي تطابق سؤالك. جرّب تصيغ السؤال بشكل تاني.</div>';
+    if (!res.summary) {
+      if (fatwaText) {
+        if (!rulingFromText(fatwaText) && !res.ruling) html += '<div class="conds-h">الحكم في الفتوى:</div>';
+        html += '<div class="fallback-body">' + esc(fatwaText) + '</div>';
+      } else if (rulingWord === 'وضّح') {
+        html += '<div class="fallback-body">مفيش فتوى مكتوبة عندي تطابق سؤالك. جرّب تصيغ السؤال بشكل تاني.</div>';
+      } else if (!rulingWord) {
+        html += '<div class="ruling">وضّح</div><div class="fallback-body">مفيش فتوى مكتوبة عندي تطابق سؤالك. جرّب تصيغ السؤال بشكل تاني.</div>';
+      }
     }
 
     // 4) زرار «المصادر»: الاقتباس الحرفي واللينك ورقم الفتوى وتاريخها جواه
@@ -393,14 +399,14 @@
       }
       if (res.verdict === 'clarify') {
         var sg = res.suggestions || [];
-        var body = '<div class="ruling">وضّح</div>' + esc(res.message || 'وضّح سؤالك أكتر؟');
+        var body = esc(res.message || 'وضّح سؤالك أكتر؟');
         if (sg.length) {
           body += '<div class="sugg"><div class="sugg-h">مفيش فتوى عامة في الموضوع ده، بس دي فتاوى قريبة (مش إجابة على سؤالك):</div>' +
             sg.slice(0, 3).map(function (x) {
               return '<a target="_blank" rel="noopener" href="' + esc(x.url) + '">' + esc(x.t) + ' ↗</a>';
             }).join('') + '</div>';
         }
-        return softBox('', body, true);
+        return softBox('وضّح', body, true);
       }
       if (res.verdict === 'busy') return softBox('', res.message || 'الخدمة مشغولة دلوقتي — جرّب تاني بعد شوية.');
       if (res.verdict === 'about') {
