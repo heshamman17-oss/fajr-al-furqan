@@ -270,15 +270,16 @@
     if (sources.length) {
       var inner = sources.map(function (s) {
         var isTaf = s.type === 'tafsir';
-        var title = isTaf ? 'تفسير: ' + (s.title || '') : (s.title || 'فتوى');
+        var isVid = s.type === 'video';
+        var title = isVid ? 'الفتوى في فيديو — ' + (s.title || '') : (isTaf ? 'تفسير: ' + (s.title || '') : (s.title || 'فتوى'));
         var meta = isTaf
           ? 'قناة الشيخ مصطفى العدوي' + (s.timestamp_label ? ' · ' + s.timestamp_label : '')
-          : (s.number ? 'فتوى رقم ' + s.number : '') + (s.date ? ' · ' + s.date : '');
+          : (isVid ? 'من تفريغ آلي للفيديو — قد يرد فيه خطأ' : ((s.number ? 'فتوى رقم ' + s.number : '') + (s.date ? ' · ' + s.date : '')));
         var body = s.text ? esc(s.text) : esc(res.notice || 'التفريغ النصي مش متاح دلوقتي.');
         return '<div class="src-item">' +
           '<div class="src-head"><b>' + esc(title) + '</b>' + (meta ? '<span class="meta">' + esc(meta) + '</span>' : '') + '</div>' +
           (s.url ? '<a class="src-link" target="_blank" rel="noopener" href="' + esc(s.url) + '">' +
-            (isTaf ? 'الفيديو على يوتيوب ↗' : 'صفحة الفتوى على موقع الشيخ ↗') + '</a>' : '') +
+            (isTaf || isVid ? 'الفيديو على يوتيوب ↗' : 'صفحة الفتوى على موقع الشيخ ↗') + '</a>' : '') +
           (isTaf && s.site_url ? '<a class="src-link" target="_blank" rel="noopener" href="' + esc(s.site_url) + '">صفحة الفيديو على موقعه ↗</a>' : '') +
           '<div class="src-body">' + body + '</div>' +
           '</div>';
