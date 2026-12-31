@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var API = 'https://script.google.com/macros/s/AKfycbwvedsT65IDHtraBCDYO492sG7oorlAZ4p5e6EiwFMaKeZUa4HuZlKitxBZh07Njqvd/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbwdDonjbyg9qx2J8RUmJVlb30f9yOPGoLgspVeFr4Iix4QDfuDQC5YC7opzlk7jlOyq/exec';
 
   var state = { docs: [], postings: {}, df: {}, n: 0, ready: false, tafsir: [], books: [], videos: [], busy: false, pending: null, history: [] };
   var el = {
@@ -240,10 +240,21 @@
     // 1) أول حاجة: الحكم (كلمة واحدة) أو «وضّح»
     if (rulingWord) html += '<div class="ruling">' + esc(rulingWord) + '</div>';
 
+    // منع التكرار: مفيش جملة تظهر مرتين في نفس الرد
+    var normT = function (s) { return String(s || '').replace(/[\s\.،,؛:!؟?"'«»\-]+/g, ''); };
+    var sumN = normT(res.summary);
+    var condN = normT(res.condition);
+    var showCond = !!(res.condition && condN && sumN.indexOf(condN) < 0);
+    var condList = (res.conds || []).filter(function (c) {
+      var n = normT(c && c.c);
+      if (!n) return false;
+      return sumN.indexOf(n) < 0 && (!condN || condN.indexOf(n) < 0);
+    });
+
     // 2) شروط سؤالك
-    if (res.conds && res.conds.length) {
+    if (condList.length) {
       html += '<div class="conds"><div class="conds-h">شروط سؤالك:</div>' +
-        res.conds.map(function (c) {
+        condList.map(function (c) {
           return '<div class="cond-row ' + (c.found ? 'ok' : 'miss') + '">' +
             '<span class="mark">' + (c.found ? '✓' : '✗') + '</span>' +
             '<span class="txt">' + esc(c.c) + '</span>' +
@@ -257,7 +268,7 @@
     if (res.summary) {
       html += '<div class="answer-summary"><p>' + esc(res.summary) + '</p></div>';
     }
-    if (res.condition) html += '<div class="cond">' + esc(res.condition) + '</div>';
+    if (showCond) html += '<div class="cond">' + esc(res.condition) + '</div>';
     if (!res.summary) {
       if (fatwaText) {
         html += '<div class="fallback-body">' + esc(fatwaText) + '</div>';
@@ -308,7 +319,7 @@
     if (res.notice) html += '<p class="note">' + esc(res.notice) + '</p>';
 
     // زرار نسخ صغير تحت الرد: بينسخ الحكم + الخلاصة + سطر الشرط بس
-    var copyTxt = [rulingWord, res.summary, res.condition].filter(Boolean).join('\n');
+    var copyTxt = [rulingWord, res.summary, showCond ? res.condition : ''].filter(Boolean).join('\n');
     if (copyTxt) {
       html += '<button type="button" class="copy-btn" aria-label="نسخ الرد">' +
         '<span class="ico" aria-hidden="true">⧉</span><span class="lbl">نسخ</span></button>';
@@ -412,7 +423,7 @@
             vds.map(function (v) { return '<a target="_blank" rel="noopener" href="' + esc(v.u) + '">فيديو: ' + esc(v.t) + ' ↗</a>'; }).join('') +
             '</div>';
         }
-        return softBox('', esc('مفيش فتوى مكتوبة عندي عن الموضوع ده في مصادر الشيخ الرسمية.') + extra + ytLine, true);
+        return softBox('', esc('مفيش فتوى للشيخ عن الموضوع ده.') + extra + ytLine, true);
       }
       if (res.verdict === 'clarify') {
         var sg = res.suggestions || [];
