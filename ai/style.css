@@ -324,3 +324,16 @@ html[data-theme="dark"] .retry-btn{background:#A2854B;border-color:#A2854B;color
 .sugg a:hover{text-decoration:underline}
 html[data-theme="dark"] .sugg-h{color:#a9a9a0}
 html[data-theme="dark"] .sugg a{color:#c8b184}
+
+/* شروط السؤال */
+.conds{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(162,133,75,.08);border:1px solid rgba(162,133,75,.25)}
+.conds-h{font-size:13px;color:#6b6b63;margin-bottom:6px}
+.cond-row{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.9;flex-wrap:wrap}
+.cond-row .mark{font-weight:700;width:16px;text-align:center}
+.cond-row.ok .mark{color:#0E5A36}
+.cond-row.miss .mark{color:#b23b3b}
+.cond-row .note{font-size:12px;color:#7a7a72}
+html[data-theme="dark"] .conds{background:rgba(162,133,75,.12);border-color:rgba(162,133,75,.35)}
+html[data-theme="dark"] .conds-h,html[data-theme="dark"] .cond-row .note{color:#a9a9a0}
+html[data-theme="dark"] .cond-row.ok .mark{color:#7fc79b}
+html[data-theme="dark"] .cond-row.miss .mark{color:#e08a8a}

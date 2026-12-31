@@ -209,6 +209,17 @@
 
     // 3) آخر سطر توضيحي: الحالة أو الشرط اللي الحكم بيتغير فيه
     if (res.condition) html += '<div class="cond">' + esc(res.condition) + '</div>';
+    // شروط السؤال: مذكورة في الفتوى ✓ / الفتوى مابتعرّضش لها ✗
+    if (res.conds && res.conds.length) {
+      html += '<div class="conds"><div class="conds-h">شروط سؤالك:</div>' +
+        res.conds.map(function (c) {
+          return '<div class="cond-row ' + (c.found ? 'ok' : 'miss') + '">' +
+            '<span class="mark">' + (c.found ? '✓' : '✗') + '</span>' +
+            '<span class="txt">' + esc(c.c) + '</span>' +
+            '<span class="note">' + (c.found ? 'مذكور في الفتوى' : 'الفتوى مابتعرّضش للنقطة دي') + '</span>' +
+            '</div>';
+        }).join('') + '</div>';
+    }
 
     // لو مفيش حكم ولا خلاصة: نعرض نص الفتوى نفسه بدل كارت فاضي
     if (!res.ruling && !res.summary && !res.condition) {
