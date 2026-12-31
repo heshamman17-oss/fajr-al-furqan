@@ -232,6 +232,8 @@
       if (sources[st0] && sources[st0].type !== 'tafsir' && sources[st0].text) { fatwaText = sources[st0].text; break; }
     }
     var rulingWord = res.ruling || rulingFromText(fatwaText);
+    // الخط الكبير للخمسة بس — أي حكم تاني يتحول لعنوان صغير + النص
+    if (rulingWord && !/^(حرام|حلال|واجب|مستحب|مكروه)$/.test(String(rulingWord).trim())) rulingWord = rulingFromText(fatwaText);
     var emptyCard = !fatwaText && !res.summary;
     if (emptyCard && (res.verdict === 'fatwa' || res.verdict === 'both')) rulingWord = rulingWord || 'وضّح';
 
@@ -251,13 +253,13 @@
     }
 
     // 3) الخلاصة أو نص الفتوى — مرة واحدة بس، مفيش تكرار
+    if (!rulingWord && (res.summary || fatwaText)) html += '<div class="conds-h">الحكم في الفتوى:</div>';
     if (res.summary) {
       html += '<div class="answer-summary"><p>' + esc(res.summary) + '</p></div>';
     }
     if (res.condition) html += '<div class="cond">' + esc(res.condition) + '</div>';
     if (!res.summary) {
       if (fatwaText) {
-        if (!rulingFromText(fatwaText) && !res.ruling) html += '<div class="conds-h">الحكم في الفتوى:</div>';
         html += '<div class="fallback-body">' + esc(fatwaText) + '</div>';
       } else if (rulingWord === 'وضّح') {
         html += '<div class="fallback-body">مفيش فتوى مكتوبة عندي تطابق سؤالك. جرّب تصيغ السؤال بشكل تاني.</div>';
