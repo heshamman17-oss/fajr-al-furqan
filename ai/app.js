@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var API = 'https://script.google.com/macros/s/AKfycbwAvKM6rFujW9MCbSdg8YrioH5P__yzctGo6BwivKnPCG6Wy_46CjyrrTGmKeDkW0Ms/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbxZAJ89da7o3E1vc5M2_RertkJVJXFUw3_AY2Y_5rIlwb-enVUzcenAn0tdqlSFd-nn/exec';
 
   var state = { docs: [], postings: {}, df: {}, n: 0, ready: false, tafsir: [], books: [], videos: [], busy: false, pending: null, history: [] };
   var el = {
