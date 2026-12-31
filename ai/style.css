@@ -341,3 +341,8 @@ html[data-theme="dark"] .cond-row.miss .mark{color:#e08a8a}
 /* نص تحت النقط */
 .typing-note{font-size:13px;color:#8a8a80;margin:6px 0 2px;padding-inline-start:4px;}
 body.dark .typing-note{color:#9a9a90;}
+
+/* زرار الفيديو تحت الاقتباس */
+.yt-btn{display:inline-flex;align-items:center;gap:8px;margin:14px 0 6px;padding:10px 16px;border-radius:10px;background:#0E5A36;color:#fff;text-decoration:none;font-size:14px;font-weight:600;}
+.yt-btn:hover{background:#0b4a2c;}
+body.dark .yt-btn{background:#1d7a4d;}

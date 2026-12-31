@@ -266,6 +266,15 @@
       }
     }
 
+    // زرار واضح للفيديو تحت الاقتباس مباشرة
+    var vsrc = null;
+    for (var vi = 0; vi < sources.length; vi++) { if (sources[vi] && sources[vi].type === 'video') { vsrc = sources[vi]; break; } }
+    if (vsrc && vsrc.url) {
+      html += '<a class="yt-btn" target="_blank" rel="noopener" href="' + esc(vsrc.url) + '">' +
+        '<span aria-hidden="true">▶</span> شوف الفيديو على يوتيوب</a>' +
+        '<p class="note">من تفريغ آلي للفيديو — قد يرد فيه خطأ، والمرجع هو التسجيل المرئي.</p>';
+    }
+
     // 4) زرار «المصادر»: الاقتباس الحرفي واللينك ورقم الفتوى وتاريخها جواه
     if (sources.length) {
       var inner = sources.map(function (s) {
