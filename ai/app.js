@@ -227,6 +227,31 @@
     return '';
   }
 
+  // ===== قائمة الفتاوى المطابقة (verdict: matches) =====
+  function renderMatches(res) {
+    var wrap = document.createElement('div');
+    wrap.className = 'msg-ai';
+    var html = aiHead();
+    var ms = res.matches || [];
+    html += '<div style="font-size:13px;color:#8a7a5c;margin:2px 0 10px">' + esc(res.message || 'أقرب الفتاوى لسؤالك — اختار اللي يخصك:') + '</div>';
+    for (var i = 0; i < ms.length; i++) {
+      var m = ms[i] || {};
+      var first = i === 0;
+      html += '<a target="_blank" rel="noopener" href="' + esc(m.url || '#') + '" style="display:block;text-decoration:none;' +
+        'border:1px solid ' + (first ? '#0E5A36' : '#e6e0d2') + ';border-radius:14px;padding:12px 14px;margin:0 0 10px;' +
+        'background:' + (first ? '#0E5A36' : '#fff') + ';color:' + (first ? '#fff' : '#22201c') + '">' +
+        '<div style="font-weight:700;font-size:15px;line-height:1.5;margin-bottom:6px">' + esc(m.title || '') + '</div>' +
+        '<div style="font-size:13.5px;line-height:1.7;opacity:.9">' + esc(m.snippet || '') + '</div>' +
+        '<div style="font-size:12px;margin-top:8px;color:' + (first ? '#d8e6dc' : '#A2854B') + '">' +
+        (m.number ? 'فتوى رقم ' + esc(m.number) + ' · ' : '') + 'اقرأ الفتوى ↗</div>' +
+        '</a>';
+    }
+    if (res.notice) html += '<p class="note">' + esc(res.notice) + '</p>';
+    wrap.innerHTML = html;
+    el.chat.appendChild(wrap);
+    el.chat.scrollTop = el.chat.scrollHeight;
+  }
+
   function renderAnswer(res) {
     var wrap = document.createElement('div');
     wrap.className = 'msg-ai';
@@ -418,6 +443,7 @@
         if (res && res.error === 'rate_limited') return softBox('استنى شوية', res.message || 'في طلبات كتير دلوقتي، جرب بعد دقيقة.');
         return softBox('', (res && res.message) ? res.message : 'الخدمة مشغولة دلوقتي — جرّب تاني بعد شوية.');
       }
+      if (res.verdict === 'matches' && res.matches && res.matches.length) return renderMatches(res);
       if (res.verdict === 'fatwa' || res.verdict === 'tafsir' || res.verdict === 'both' || (res.sources && res.sources.length)) return renderAnswer(res);
       if (res.verdict === 'none') {
         var yt = 'https://www.youtube.com/@ftawamostafaaladwy/search?query=' + encodeURIComponent(q.slice(0, 60));
