@@ -397,6 +397,30 @@
   }
 
   /* ---------- السؤال ---------- */
+  var ASK_TIMEOUT = 15000;
+  function askFetch(payload, ms) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, ms || ASK_TIMEOUT);
+    var opt = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) };
+    if (ctrl) opt.signal = ctrl.signal;
+    return fetch(API, opt).then(function (r) { clearTimeout(to); return r.json(); }, function (e) { clearTimeout(to); throw e; });
+  }
+  function lateBox(q) {
+    var d = document.createElement('div');
+    d.className = 'msg-ai';
+    var su = 'https://mostafaaladwy.com/?s=' + encodeURIComponent(String(q || '').slice(0, 120));
+    d.innerHTML = aiHead() + '<div class="msg-soft"><b>الطلب اتأخر</b>' +
+      '<p>السيرفر مش بيرد دلوقتي. جرّب تاني، أو دوّر في موقع الشيخ.</p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">' +
+      '<button type="button" class="retry-btn">جرّب تاني</button>' +
+      '<a target="_blank" rel="noopener" href="' + esc(su) + '" style="color:#0E5A36;font-weight:700;text-decoration:none">ابحث في موقع الشيخ ↗</a></div></div>';
+    var b = d.querySelector('.retry-btn');
+    if (b) b.addEventListener('click', function () { if (q) ask(q); });
+    el.chat.appendChild(d);
+    toBottom();
+    return d;
+  }
+
   function ask(q) {
     if (state.busy) return;
     var prevCtx = state.history.slice(-4);
@@ -433,12 +457,14 @@
     };
     clientIp().then(function (ip) {
       payload.ip = ip || '';
-      return fetch(API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      }).then(function (r) { return r.json(); }).then(function (res) {
+      return askFetch(payload).catch(function () { return null; }).then(function (r1) {
+        if (r1) return r1;
+        return new Promise(function (ok) { setTimeout(ok, 2000); }).then(function () {
+          return askFetch(payload).catch(function () { return { __timeout: true }; });
+        });
+      }).then(function (res) {
       if (t && t.parentNode) t.parentNode.removeChild(t);
+      if (res && res.__timeout) return lateBox(q);
       if (!res || res.ok === false) {
         if (res && res.error === 'rate_limited') return softBox('استنى شوية', res.message || 'في طلبات كتير دلوقتي، جرب بعد دقيقة.');
         return softBox('', (res && res.message) ? res.message : 'الخدمة مشغولة دلوقتي — جرّب تاني بعد شوية.');
