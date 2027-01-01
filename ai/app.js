@@ -176,6 +176,29 @@
     return d;
   }
 
+  function askFetch(payload, ms) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, ms);
+    var opt = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) };
+    if (ctrl) opt.signal = ctrl.signal;
+    return fetch(API, opt).then(function (r) { clearTimeout(to); return r.json(); }, function (e) { clearTimeout(to); throw e; });
+  }
+  function askFailed(q) {
+    var d = document.createElement('div');
+    d.className = 'msg-ai';
+    var site = 'https://mostafaaladwy.com/?s=' + encodeURIComponent(String(q || '').slice(0, 120));
+    d.innerHTML = aiHead() + '<div class="msg-soft"><b>الطلب اتأخر</b>السؤال واخد وقت أطول من المعتاد. جرّب تاني، أو دوّر بنفسك في موقع الشيخ.' +
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="retry-btn" style="padding:8px 14px;border-radius:10px;border:1px solid #0E5A36;background:#0E5A36;color:#fff;font-family:inherit;font-size:14px;cursor:pointer">جرّب تاني</button>' +
+      '<a href="' + site + '" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:10px;border:1px solid #A2854B;color:#A2854B;text-decoration:none;font-size:14px">ابحث في موقع الشيخ ↗</a>' +
+      '</div></div>';
+    el.chat.appendChild(d);
+    toBottom();
+    var b = d.querySelector('.retry-btn');
+    if (b) b.addEventListener('click', function () { if (d.parentNode) d.parentNode.removeChild(d); ask(q); });
+    return d;
+  }
+
   function softBox(title, body, isHtml) {
     var d = document.createElement('div');
     d.className = 'msg-ai';
@@ -433,12 +456,11 @@
     };
     clientIp().then(function (ip) {
       payload.ip = ip || '';
-      return fetch(API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      }).then(function (r) { return r.json(); }).then(function (res) {
+      return askFetch(payload, 15000).catch(function () {
+        return new Promise(function (ok) { setTimeout(ok, 2000); }).then(function () { return askFetch(payload, 15000); });
+      }).catch(function () { return { ok: false, __timeout: true }; }).then(function (res) {
       if (t && t.parentNode) t.parentNode.removeChild(t);
+      if (res && res.__timeout) return askFailed(q);
       if (!res || res.ok === false) {
         if (res && res.error === 'rate_limited') return softBox('استنى شوية', res.message || 'في طلبات كتير دلوقتي، جرب بعد دقيقة.');
         return softBox('', (res && res.message) ? res.message : 'الخدمة مشغولة دلوقتي — جرّب تاني بعد شوية.');
