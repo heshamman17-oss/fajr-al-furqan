@@ -456,7 +456,8 @@
             vds.map(function (v) { return '<a target="_blank" rel="noopener" href="' + esc(v.u) + '">فيديو: ' + esc(v.t) + ' ↗</a>'; }).join('') +
             '</div>';
         }
-        var siteLine = res.site_search ? '<div class="srcs"><a target="_blank" rel="noopener" href="' + esc(res.site_search) + '">ابحث في موقع الشيخ ↗</a></div>' : '';
+        var siteUrl = res.site_search || ('https://mostafaaladwy.com/?s=' + encodeURIComponent(String(q || '').slice(0, 120)));
+        var siteLine = '<div class="srcs"><a target="_blank" rel="noopener" href="' + esc(siteUrl) + '">ابحث في موقع الشيخ ↗</a></div>';
         return softBox('', esc('مفيش فتوى للشيخ عن الموضوع ده.') + extra + siteLine + ytLine, true);
       }
       if (res.verdict === 'clarify') {
